@@ -103,7 +103,6 @@ table.gct tr:nth-child(3) td{background:rgba(255,215,0,.03)}
 .b-bronze{margin-top:6px;padding:6px;background:rgba(205,127,50,.08);border:1px solid rgba(205,127,50,.25);border-radius:8px;width:100%}
 .b-bronze-lbl{font-family:var(--fh);font-size:.62rem;color:#cd7f32;letter-spacing:1px;text-align:center;margin-bottom:3px}
 /* Mobile bracket */
-.bracket-mobile{display:none}
 .bracket-swipe{display:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0 12px}
 .bracket-swipe::-webkit-scrollbar{display:none}
 .bracket-swipe-inner{display:flex;gap:12px;min-width:100%}
@@ -262,7 +261,7 @@ input:disabled+.toggle-slider{opacity:.5;cursor:not-allowed}
   .leaderboard th,.leaderboard td{padding:8px 4px;font-size:.74rem}
   .leaderboard{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .rules-grid{grid-template-columns:1fr 1fr}
-  .bracket-outer{display:none}.bracket-mobile{display:none}.bracket-swipe{display:block}.bracket-nav-dots{display:flex}
+  .bracket-outer{display:none}.bracket-swipe{display:block}.bracket-nav-dots{display:flex}
   .grupos-pair,.thirds-pair{grid-template-columns:1fr}
   .gct-hm{display:none}
   table.gct{font-size:.7rem}

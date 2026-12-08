@@ -288,12 +288,12 @@ async function initMainApp(uid){
       userPredictions=allPredictions[uid]||{};
       renderGroupMatches();
     }
-    renderGruposTab();renderBracket();renderBracketMobile();renderBracketSwipe();
+    renderGruposTab();renderBracket();renderBracketSwipe();
     renderLeaderboard();renderPodium();renderOtherPreds();renderLive();
     if(isAdmin){renderHostScores();renderHostMembers();renderHostAdjust();renderHostRules();renderHostPlayerChars();renderPtsToggles();renderPodiumHostSection();}
   });
 
-  renderGroupMatches();renderGruposTab();renderBracket();renderBracketMobile();renderBracketSwipe();
+  renderGroupMatches();renderGruposTab();renderBracket();renderBracketSwipe();
   renderRules();renderLeaderboard();renderPodium();renderOtherPreds();renderLive();
   renderCountdown();updateBanner();
   if(isAdmin){renderHostScores();renderHostMembers();renderHostAdjust();renderHostRules();renderHostPlayerChars();renderPtsToggles();renderPodiumHostSection();updateApiCounter();makeHostPanelCollapsible();}

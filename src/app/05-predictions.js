@@ -230,7 +230,7 @@ function pickWinner(round,matchIdx,team){
 
   setBP(bp);
   hasUnsavedEdits=true;
-  renderBracket();renderBracketMobile();renderBracketSwipe();
+  renderBracket();renderBracketSwipe();
 }
 function getActualWinner(round,matchIdx){
   const ak=actualScores[`ko_${round}`];
@@ -417,82 +417,6 @@ function renderBracket(){
   c.innerHTML=html;
   const ts=$('topscorer-input');if(ts) ts.value=userPredictions.topScorer||'';
 }
-function renderBracketMobile(){
-  const c=$('bracket-mobile');if(!c) return;
-  const uid=currentUser?.uid;
-  const sub=!!(allPredictions[uid]&&Object.keys(allPredictions[uid]).length>0);
-  const editable=canEdit(uid);
-  if(!sub&&!isAdmin){c.innerHTML=`<div style="text-align:center;padding:24px;color:var(--muted)">${t('brLocked')}</div>`;return;}
-  const r32=getR32Teams(uid);
-
-  function mTeam(team,round,matchIdx,pairOther){
-    if(!team||team==='TBD') return`<div class="bm-team" style="opacity:.35;cursor:default"><span style="flex:1;color:var(--muted)">–</span></div>`;
-    const bp=getBP();let pick=bp[round]&&bp[round][matchIdx];
-    // Ignore stale picks that don't belong to either current team
-    if(pick&&pick!==team&&pick!==pairOther) pick=null;
-    const actual=getActualWinner(round,matchIdx);
-    let cls='';
-    if(actual){cls=actual===team?(pick===team?'correct':''):'loser';}
-    else if(pick===team) cls='selected';
-    const pts=KO_ROUNDS.find(r=>r.id===round)?.pts||0;
-    const ptsStr=actual&&pick===team&&actual===team?`+${pts}pts`:'';
-    return`<div class="bm-team ${cls}" onclick="pickWinner('${round}',${matchIdx},'${attrEsc(team)}')">
-      ${fi(team,22)}<span style="flex:1">${team}</span>
-      ${ptsStr?`<span style="color:var(--gold);font-size:.72rem">${ptsStr}</span>`:''}
-    </div>`;
-  }
-  function mMatch(tA,tB,round,idx,empty=false){
-    if(!tA) tA='';if(!tB) tB='';
-    return`<div class="bm-match${empty?' empty':''}">
-      ${mTeam(tA,round,idx,tB)}${mTeam(tB,round,idx,tA)}
-    </div>`;
-  }
-
-  function getWinnerM(round,idx){return getWinner(round,idx)||null;}
-
-  let html=`<div class="bracket-instruction" style="margin-bottom:12px">
-    <strong>👆 ${t('clickWinner')}</strong> ${lang==='pt'?'para avançar para a próxima ronda.':'to advance to the next round.'}
-  </div>`;
-
-  // R32
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>R32 – ${t('pathway1')}</span><span style="font-size:.7rem;color:var(--muted)">+5pts</span></div>
-  ${Array.from({length:8},(_,i)=>mMatch(r32[i]?.home,r32[i]?.away,'r32',i)).join('')}</div>`;
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>R32 – ${t('pathway2')}</span><span style="font-size:.7rem;color:var(--muted)">+5pts</span></div>
-  ${Array.from({length:8},(_,i)=>mMatch(r32[8+i]?.home,r32[8+i]?.away,'r32',8+i)).join('')}</div>`;
-
-  // R16 - only show if R32 picks exist
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>${lang==='pt'?'Oitavos de Final':'Round of 16'}</span><span style="font-size:.7rem;color:var(--muted)">+10pts</span></div>
-  ${Array.from({length:8},(_,i)=>{const a=getWinnerM('r32',i*2),b=getWinnerM('r32',i*2+1);return mMatch(a,b,'r16',i,!a&&!b);}).join('')}</div>`;
-
-  // QF
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>${lang==='pt'?'Quartos de Final':'Quarterfinals'}</span><span style="font-size:.7rem;color:var(--muted)">+10pts</span></div>
-  ${Array.from({length:4},(_,i)=>{const a=getWinnerM('r16',i*2),b=getWinnerM('r16',i*2+1);return mMatch(a,b,'qf',i,!a&&!b);}).join('')}</div>`;
-
-  // SF
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>${lang==='pt'?'Meias-Finais':'Semifinals'}</span><span style="font-size:.7rem;color:var(--muted)">+15pts</span></div>
-${[0,1].map(i=>{const a=getWinnerM('qf',i*2),b=getWinnerM('qf',i*2+1);return mMatch(a,b,'sf',i,!a&&!b);}).join('')}</div>`;
-  // Final & 3rd place
- const finA=getWinnerM('sf',0),finB=getWinnerM('sf',1);
-  const [f3A,f3B]=getThirdPlaceTeams();
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>${lang==='pt'?'Final':'Final'}</span><span style="font-size:.7rem;color:var(--muted)">+25pts</span></div>
-  ${mMatch(finA,finB,'fin',0,!finA&&!finB)}</div>`;
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>🥉 ${lang==='pt'?'3.º Lugar':'3rd Place'}</span><span style="font-size:.7rem;color:var(--muted)">+25pts</span></div>
-  ${mMatch(f3A,f3B,'f3',0,!f3A&&!f3B)}</div>`;
-
-  // Champion (auto-derived from Final pick - not clickable)
-  const finWin=getWinnerM('fin',0);
-  const actualChamp=getActualWinner('fin',0);
-  let champCls='';
-  if(actualChamp){champCls=finWin===actualChamp?'correct':'wrong';}
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>🏆 ${lang==='pt'?'Campeão':'Champion'}</span><span style="font-size:.7rem;color:var(--muted)">${lang==='pt'?'auto':'auto'}</span></div>
-  <div class="bm-match${!finWin?' empty':''}">
-    ${finWin?`<div class="bm-team ${champCls}" style="cursor:default">${fi(finWin,22)}<span style="flex:1">${finWin}</span></div>`:`<div class="bm-team" style="opacity:.35;cursor:default"><span style="flex:1;color:var(--muted)">${lang==='pt'?'Aguardar final':'Awaiting final'}</span></div>`}
-  </div></div>`;
-
-  c.innerHTML=html;
-  const ts=$('topscorer-input');if(ts) ts.value=userPredictions.topScorer||'';
-}
-
 function renderBracketSwipe(){
   const c=$('bracket-swipe-inner');if(!c) return;
   const nav=$('bracket-swipe-nav');

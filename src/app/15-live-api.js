@@ -84,9 +84,6 @@ async function fetchAll(){
     renderLive();
   }catch(e){console.warn('[live]',e);}
 }
-// Back-compat aliases — both now route through the single unified call.
-async function fetchLive(){return fetchAll();}
-async function fetchUpcoming(){return fetchAll();}
 function updateLiveTimestamp(){
   const el=$('live-updated');if(!el) return;
   const now=new Date();
@@ -130,14 +127,6 @@ function normalizeTeamName(name){
   // Remove flag emojis and normalize spacing
   return name.replace(/[\u{1F1E6}-\u{1F1FF}]/gu,'').replace(/🇵🇹|🇧🇷|🇦🇷|🇫🇷|🇪🇸|🇩🇪|🇮🇹|🇬🇧|🏴󠁧󠁢󠁥󠁮󠁧󠁿|🇳🇱|🇧🇪|🇵🇹|🇲🇽|🇺🇸|🇨🇦/g,'').trim();
 }
-function matchTeams(match,apiHome,apiAway){
-  const mh=normalizeTeamName(match.home).toLowerCase();
-  const ma=normalizeTeamName(match.away).toLowerCase();
-  const ah=normalizeTeamName(apiHome).toLowerCase();
-  const aa=normalizeTeamName(apiAway).toLowerCase();
-  return (mh===ah||mh.includes(ah)||ah.includes(mh))&&(ma===aa||ma.includes(aa)||aa.includes(ma));
-}
-
 // ═══ football-data.org (#6) — identity, vocabulary, and the fullTime trap ═══
 // Verified against a real /v4/competitions/WC/matches payload (104 matches,
 // 102 played) pulled 17 Jul 2026. Nothing here is written from memory.

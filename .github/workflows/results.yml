@@ -12,11 +12,12 @@ name: results
 # lag reality. If you want a real-time dot, this needs a Cloudflare Worker
 # instead — same 30 lines, fetches on demand.
 
+# PAUSED 2026-12-08: site is offline between competitions. To resume, restore:
+#   schedule:
+#     - cron: '*/10 14-23 * * *'
+#     - cron: '*/10 0-6 * * *'
 on:
-  schedule:
-    - cron: '*/10 14-23 * * *'
-    - cron: '*/10 0-6 * * *'
-  workflow_dispatch:        # lets you run it by hand from the Actions tab
+  workflow_dispatch:
 
 permissions:
   contents: write

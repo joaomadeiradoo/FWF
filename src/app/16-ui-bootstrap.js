@@ -37,7 +37,7 @@ function showTab(id){
   const nb=$(`bnav-${id.replace('tab-','')}`);if(nb) nb.classList.add('active');
   if(id==='tab-leaderboard'){const sb=$('lb-share-btn');if(sb&&HIDE_LEADERBOARD)sb.style.display='none';renderLeaderboard();renderPodium();renderOtherPreds();renderLive();if(typeof renderSubHostPanel==='function')renderSubHostPanel();}
   if(id==='tab-grupos') renderGruposTab();
-  if(id==='tab-bracket'){renderBracket();renderBracketMobile();renderBracketSwipe();}
+  if(id==='tab-bracket'){renderBracket();renderBracketSwipe();}
   if(id==='tab-historia'){renderPodium();renderHistoria();}
   if(id==='tab-rules') renderRules();
   if(id==='tab-host'){renderHostScores();renderHostMembers();renderHostAdjust();renderHostRules();renderHostPlayerChars();renderPtsToggles();renderPodiumHostSection();updateApiCounter();makeHostPanelCollapsible();}

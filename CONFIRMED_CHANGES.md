@@ -1,8 +1,10 @@
 # FWF — Confirmed Changes & Locked Decisions
 
-**Current build:** `20260717o` · **Tests:** 89 passing, 2 deliberate skips · **Last updated:** 18 Jul 2026
+**Current build:** `20261208a` · **Tests:** 99 passing, 2 deliberate skips · **Last updated:** 8 Dec 2026
 
 This file is the record of what shipped and *why*, and the decisions that must not be silently revisited. Where this file and the code disagree, **the code wins** — clone and read it.
+
+Cleanup removed dead `renderBracketMobile` and unused `fetchLive`/`fetchUpcoming`/`matchTeams`; deleted `index.backup.html`, `test-admin-button.html` and six stale May docs; results cron paused while offline (restore `schedule:` in `results.yml` before next competition); EN toggle deliberately kept.
 
 ---
 

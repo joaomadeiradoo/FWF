@@ -142,7 +142,6 @@ table.gct tr:nth-child(3) td{background:rgba(255,215,0,.03)}
 .b-bronze{margin-top:6px;padding:6px;background:rgba(205,127,50,.08);border:1px solid rgba(205,127,50,.25);border-radius:8px;width:100%}
 .b-bronze-lbl{font-family:var(--fh);font-size:.62rem;color:#cd7f32;letter-spacing:1px;text-align:center;margin-bottom:3px}
 /* Mobile bracket */
-.bracket-mobile{display:none}
 .bracket-swipe{display:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0 12px}
 .bracket-swipe::-webkit-scrollbar{display:none}
 .bracket-swipe-inner{display:flex;gap:12px;min-width:100%}
@@ -301,7 +300,7 @@ input:disabled+.toggle-slider{opacity:.5;cursor:not-allowed}
   .leaderboard th,.leaderboard td{padding:8px 4px;font-size:.74rem}
   .leaderboard{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .rules-grid{grid-template-columns:1fr 1fr}
-  .bracket-outer{display:none}.bracket-mobile{display:none}.bracket-swipe{display:block}.bracket-nav-dots{display:flex}
+  .bracket-outer{display:none}.bracket-swipe{display:block}.bracket-nav-dots{display:flex}
   .grupos-pair,.thirds-pair{grid-template-columns:1fr}
   .gct-hm{display:none}
   table.gct{font-size:.7rem}
@@ -313,7 +312,7 @@ input:disabled+.toggle-slider{opacity:.5;cursor:not-allowed}
 </style>
 </head>
 <body>
-<!-- FWF-BUILD:20260717q -->
+<!-- FWF-BUILD:20261208a -->
 <div id="update-banner" onclick="fwfUpdateNow()" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#FFD700;color:#0D1B2A;text-align:center;padding:11px;font-weight:800;font-size:.85rem;cursor:pointer;font-family:system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4)">🔄 Nova versão disponível — toca para atualizar</div>
 <div id="ptr"><div id="ptr-spinner"></div></div>
 <nav id="bottom-nav">
@@ -435,7 +434,6 @@ input:disabled+.toggle-slider{opacity:.5;cursor:not-allowed}
         <br/><span style="color:var(--muted);font-size:.75rem">Verde = correcto · Vermelho = errado (quando houver resultados reais)</span>
       </div>
       <div id="bracket-content" class="bracket-outer"></div>
-      <div id="bracket-mobile" class="bracket-mobile"></div>
       <div id="bracket-swipe-nav" class="bracket-nav-dots"></div>
       <div id="bracket-swipe" class="bracket-swipe">
         <div id="bracket-swipe-inner" class="bracket-swipe-inner"></div>
@@ -587,7 +585,7 @@ input:disabled+.toggle-slider{opacity:.5;cursor:not-allowed}
 </div>
 <script>
 // ═══ ANTI-CACHE: deteta versão nova no servidor e mostra barra (NÃO recarrega sozinho) ═══
-const FWF_BUILD='20260717q';
+const FWF_BUILD='20261208a';
 function fwfUpdateNow(){
   try{if(typeof hasUnsavedEdits!=='undefined'&&hasUnsavedEdits&&!confirm('Tens alterações por guardar. Atualizar mesmo assim?'))return;}catch(e){}
   location.href=location.pathname+'?v='+Date.now();
@@ -614,7 +612,7 @@ function setLang(l){
   lang=l;
   document.querySelectorAll('.lang-toggle button').forEach(b=>b.classList.toggle('active',b.textContent.includes(l.toUpperCase())));
   const hs=document.getElementById('hdr-sub');if(hs)hs.textContent=t('sub');
-  renderGroupMatches();renderGruposTab();renderBracket();renderBracketMobile();renderBracketSwipe();renderBracketSwipe();renderRules();renderLeaderboard();renderPodium();renderLive();updateAdvanceBtn();
+  renderGroupMatches();renderGruposTab();renderBracket();renderBracketSwipe();renderRules();renderLeaderboard();renderPodium();renderLive();updateAdvanceBtn();
 }
 
 // ═══ FLAG HELPER ═══
@@ -1947,12 +1945,12 @@ async function initMainApp(uid){
       userPredictions=allPredictions[uid]||{};
       renderGroupMatches();
     }
-    renderGruposTab();renderBracket();renderBracketMobile();renderBracketSwipe();
+    renderGruposTab();renderBracket();renderBracketSwipe();
     renderLeaderboard();renderPodium();renderOtherPreds();renderLive();
     if(isAdmin){renderHostScores();renderHostMembers();renderHostAdjust();renderHostRules();renderHostPlayerChars();renderPtsToggles();renderPodiumHostSection();}
   });
 
-  renderGroupMatches();renderGruposTab();renderBracket();renderBracketMobile();renderBracketSwipe();
+  renderGroupMatches();renderGruposTab();renderBracket();renderBracketSwipe();
   renderRules();renderLeaderboard();renderPodium();renderOtherPreds();renderLive();
   renderCountdown();updateBanner();
   if(isAdmin){renderHostScores();renderHostMembers();renderHostAdjust();renderHostRules();renderHostPlayerChars();renderPtsToggles();renderPodiumHostSection();updateApiCounter();makeHostPanelCollapsible();}
@@ -2192,7 +2190,7 @@ function pickWinner(round,matchIdx,team){
 
   setBP(bp);
   hasUnsavedEdits=true;
-  renderBracket();renderBracketMobile();renderBracketSwipe();
+  renderBracket();renderBracketSwipe();
 }
 function getActualWinner(round,matchIdx){
   const ak=actualScores[`ko_${round}`];
@@ -2379,82 +2377,6 @@ function renderBracket(){
   c.innerHTML=html;
   const ts=$('topscorer-input');if(ts) ts.value=userPredictions.topScorer||'';
 }
-function renderBracketMobile(){
-  const c=$('bracket-mobile');if(!c) return;
-  const uid=currentUser?.uid;
-  const sub=!!(allPredictions[uid]&&Object.keys(allPredictions[uid]).length>0);
-  const editable=canEdit(uid);
-  if(!sub&&!isAdmin){c.innerHTML=`<div style="text-align:center;padding:24px;color:var(--muted)">${t('brLocked')}</div>`;return;}
-  const r32=getR32Teams(uid);
-
-  function mTeam(team,round,matchIdx,pairOther){
-    if(!team||team==='TBD') return`<div class="bm-team" style="opacity:.35;cursor:default"><span style="flex:1;color:var(--muted)">–</span></div>`;
-    const bp=getBP();let pick=bp[round]&&bp[round][matchIdx];
-    // Ignore stale picks that don't belong to either current team
-    if(pick&&pick!==team&&pick!==pairOther) pick=null;
-    const actual=getActualWinner(round,matchIdx);
-    let cls='';
-    if(actual){cls=actual===team?(pick===team?'correct':''):'loser';}
-    else if(pick===team) cls='selected';
-    const pts=KO_ROUNDS.find(r=>r.id===round)?.pts||0;
-    const ptsStr=actual&&pick===team&&actual===team?`+${pts}pts`:'';
-    return`<div class="bm-team ${cls}" onclick="pickWinner('${round}',${matchIdx},'${attrEsc(team)}')">
-      ${fi(team,22)}<span style="flex:1">${team}</span>
-      ${ptsStr?`<span style="color:var(--gold);font-size:.72rem">${ptsStr}</span>`:''}
-    </div>`;
-  }
-  function mMatch(tA,tB,round,idx,empty=false){
-    if(!tA) tA='';if(!tB) tB='';
-    return`<div class="bm-match${empty?' empty':''}">
-      ${mTeam(tA,round,idx,tB)}${mTeam(tB,round,idx,tA)}
-    </div>`;
-  }
-
-  function getWinnerM(round,idx){return getWinner(round,idx)||null;}
-
-  let html=`<div class="bracket-instruction" style="margin-bottom:12px">
-    <strong>👆 ${t('clickWinner')}</strong> ${lang==='pt'?'para avançar para a próxima ronda.':'to advance to the next round.'}
-  </div>`;
-
-  // R32
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>R32 – ${t('pathway1')}</span><span style="font-size:.7rem;color:var(--muted)">+5pts</span></div>
-  ${Array.from({length:8},(_,i)=>mMatch(r32[i]?.home,r32[i]?.away,'r32',i)).join('')}</div>`;
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>R32 – ${t('pathway2')}</span><span style="font-size:.7rem;color:var(--muted)">+5pts</span></div>
-  ${Array.from({length:8},(_,i)=>mMatch(r32[8+i]?.home,r32[8+i]?.away,'r32',8+i)).join('')}</div>`;
-
-  // R16 - only show if R32 picks exist
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>${lang==='pt'?'Oitavos de Final':'Round of 16'}</span><span style="font-size:.7rem;color:var(--muted)">+10pts</span></div>
-  ${Array.from({length:8},(_,i)=>{const a=getWinnerM('r32',i*2),b=getWinnerM('r32',i*2+1);return mMatch(a,b,'r16',i,!a&&!b);}).join('')}</div>`;
-
-  // QF
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>${lang==='pt'?'Quartos de Final':'Quarterfinals'}</span><span style="font-size:.7rem;color:var(--muted)">+10pts</span></div>
-  ${Array.from({length:4},(_,i)=>{const a=getWinnerM('r16',i*2),b=getWinnerM('r16',i*2+1);return mMatch(a,b,'qf',i,!a&&!b);}).join('')}</div>`;
-
-  // SF
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>${lang==='pt'?'Meias-Finais':'Semifinals'}</span><span style="font-size:.7rem;color:var(--muted)">+15pts</span></div>
-${[0,1].map(i=>{const a=getWinnerM('qf',i*2),b=getWinnerM('qf',i*2+1);return mMatch(a,b,'sf',i,!a&&!b);}).join('')}</div>`;
-  // Final & 3rd place
- const finA=getWinnerM('sf',0),finB=getWinnerM('sf',1);
-  const [f3A,f3B]=getThirdPlaceTeams();
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>${lang==='pt'?'Final':'Final'}</span><span style="font-size:.7rem;color:var(--muted)">+25pts</span></div>
-  ${mMatch(finA,finB,'fin',0,!finA&&!finB)}</div>`;
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>🥉 ${lang==='pt'?'3.º Lugar':'3rd Place'}</span><span style="font-size:.7rem;color:var(--muted)">+25pts</span></div>
-  ${mMatch(f3A,f3B,'f3',0,!f3A&&!f3B)}</div>`;
-
-  // Champion (auto-derived from Final pick - not clickable)
-  const finWin=getWinnerM('fin',0);
-  const actualChamp=getActualWinner('fin',0);
-  let champCls='';
-  if(actualChamp){champCls=finWin===actualChamp?'correct':'wrong';}
-  html+=`<div class="bm-round"><div class="bm-rnd-hdr"><span>🏆 ${lang==='pt'?'Campeão':'Champion'}</span><span style="font-size:.7rem;color:var(--muted)">${lang==='pt'?'auto':'auto'}</span></div>
-  <div class="bm-match${!finWin?' empty':''}">
-    ${finWin?`<div class="bm-team ${champCls}" style="cursor:default">${fi(finWin,22)}<span style="flex:1">${finWin}</span></div>`:`<div class="bm-team" style="opacity:.35;cursor:default"><span style="flex:1;color:var(--muted)">${lang==='pt'?'Aguardar final':'Awaiting final'}</span></div>`}
-  </div></div>`;
-
-  c.innerHTML=html;
-  const ts=$('topscorer-input');if(ts) ts.value=userPredictions.topScorer||'';
-}
-
 function renderBracketSwipe(){
   const c=$('bracket-swipe-inner');if(!c) return;
   const nav=$('bracket-swipe-nav');
@@ -5383,7 +5305,7 @@ async function submitPredictions(mode){
   userPredictions=clean;
   allPredictions[uid]={...userPredictions};
   hasUnsavedEdits=false;
-  toast(t('saved'));updateBanner();renderLeaderboard();renderOtherPreds();renderGruposTab();renderBracket();renderBracketMobile();renderBracketSwipe();
+  toast(t('saved'));updateBanner();renderLeaderboard();renderOtherPreds();renderGruposTab();renderBracket();renderBracketSwipe();
   updateAdvanceBtn();
   maybeOfferA2HS();
 }
@@ -5474,9 +5396,6 @@ async function fetchAll(){
     renderLive();
   }catch(e){console.warn('[live]',e);}
 }
-// Back-compat aliases — both now route through the single unified call.
-async function fetchLive(){return fetchAll();}
-async function fetchUpcoming(){return fetchAll();}
 function updateLiveTimestamp(){
   const el=$('live-updated');if(!el) return;
   const now=new Date();
@@ -5520,14 +5439,6 @@ function normalizeTeamName(name){
   // Remove flag emojis and normalize spacing
   return name.replace(/[\u{1F1E6}-\u{1F1FF}]/gu,'').replace(/🇵🇹|🇧🇷|🇦🇷|🇫🇷|🇪🇸|🇩🇪|🇮🇹|🇬🇧|🏴󠁧󠁢󠁥󠁮󠁧󠁿|🇳🇱|🇧🇪|🇵🇹|🇲🇽|🇺🇸|🇨🇦/g,'').trim();
 }
-function matchTeams(match,apiHome,apiAway){
-  const mh=normalizeTeamName(match.home).toLowerCase();
-  const ma=normalizeTeamName(match.away).toLowerCase();
-  const ah=normalizeTeamName(apiHome).toLowerCase();
-  const aa=normalizeTeamName(apiAway).toLowerCase();
-  return (mh===ah||mh.includes(ah)||ah.includes(mh))&&(ma===aa||ma.includes(aa)||aa.includes(ma));
-}
-
 // ═══ football-data.org (#6) — identity, vocabulary, and the fullTime trap ═══
 // Verified against a real /v4/competitions/WC/matches payload (104 matches,
 // 102 played) pulled 17 Jul 2026. Nothing here is written from memory.
@@ -6031,7 +5942,7 @@ function showTab(id){
   const nb=$(`bnav-${id.replace('tab-','')}`);if(nb) nb.classList.add('active');
   if(id==='tab-leaderboard'){const sb=$('lb-share-btn');if(sb&&HIDE_LEADERBOARD)sb.style.display='none';renderLeaderboard();renderPodium();renderOtherPreds();renderLive();if(typeof renderSubHostPanel==='function')renderSubHostPanel();}
   if(id==='tab-grupos') renderGruposTab();
-  if(id==='tab-bracket'){renderBracket();renderBracketMobile();renderBracketSwipe();}
+  if(id==='tab-bracket'){renderBracket();renderBracketSwipe();}
   if(id==='tab-historia'){renderPodium();renderHistoria();}
   if(id==='tab-rules') renderRules();
   if(id==='tab-host'){renderHostScores();renderHostMembers();renderHostAdjust();renderHostRules();renderHostPlayerChars();renderPtsToggles();renderPodiumHostSection();updateApiCounter();makeHostPanelCollapsible();}

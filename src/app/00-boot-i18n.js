@@ -1,5 +1,5 @@
 // ═══ ANTI-CACHE: deteta versão nova no servidor e mostra barra (NÃO recarrega sozinho) ═══
-const FWF_BUILD='20260717q';
+const FWF_BUILD='20261208a';
 function fwfUpdateNow(){
   try{if(typeof hasUnsavedEdits!=='undefined'&&hasUnsavedEdits&&!confirm('Tens alterações por guardar. Atualizar mesmo assim?'))return;}catch(e){}
   location.href=location.pathname+'?v='+Date.now();
@@ -26,7 +26,7 @@ function setLang(l){
   lang=l;
   document.querySelectorAll('.lang-toggle button').forEach(b=>b.classList.toggle('active',b.textContent.includes(l.toUpperCase())));
   const hs=document.getElementById('hdr-sub');if(hs)hs.textContent=t('sub');
-  renderGroupMatches();renderGruposTab();renderBracket();renderBracketMobile();renderBracketSwipe();renderBracketSwipe();renderRules();renderLeaderboard();renderPodium();renderLive();updateAdvanceBtn();
+  renderGroupMatches();renderGruposTab();renderBracket();renderBracketSwipe();renderRules();renderLeaderboard();renderPodium();renderLive();updateAdvanceBtn();
 }
 
 // ═══ FLAG HELPER ═══

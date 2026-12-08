@@ -53,7 +53,7 @@ async function submitPredictions(mode){
   userPredictions=clean;
   allPredictions[uid]={...userPredictions};
   hasUnsavedEdits=false;
-  toast(t('saved'));updateBanner();renderLeaderboard();renderOtherPreds();renderGruposTab();renderBracket();renderBracketMobile();renderBracketSwipe();
+  toast(t('saved'));updateBanner();renderLeaderboard();renderOtherPreds();renderGruposTab();renderBracket();renderBracketSwipe();
   updateAdvanceBtn();
   maybeOfferA2HS();
 }
